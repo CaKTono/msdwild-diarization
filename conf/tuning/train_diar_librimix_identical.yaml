@@ -1,0 +1,78 @@
+# =============================================================================
+# LibriMix-Identical Configuration for MSDWILD
+# =============================================================================
+# Purpose: Train MSDWILD with EXACT same config as LibriMix for fair comparison
+# Source: espnet/egs2/librimix/diar1/conf/tuning/train_diar_eda_5.yaml
+# =============================================================================
+
+# Network architecture - encoder
+encoder: transformer
+encoder_conf:
+    input_layer: "linear"
+    num_blocks: 4
+    linear_units: 512
+    dropout_rate: 0.1
+    output_size: 256
+    attention_heads: 4
+    attention_dropout_rate: 0.1
+
+# Attractor (RNN-based for EEND-EDA)
+attractor: rnn
+attractor_conf:
+    unit: 256
+    layer: 1
+    dropout: 0.1
+    attractor_grad: True
+
+# Frontend - must match data preprocessing
+frontend: default
+frontend_conf:
+    n_fft: 512
+    hop_length: 256
+    fs: 16000
+
+# Label aggregator - must match frontend
+label_aggregator: label_aggregator
+label_aggregator_conf:
+    win_length: 512
+    hop_length: 256
+    center: true
+
+# Optimization - EXACTLY matching LibriMix
+optim: adam
+grad_clip: 5
+max_epoch: 250
+optim_conf:
+    lr: 0.002
+scheduler: warmuplr
+scheduler_conf:
+    warmup_steps: 30000
+
+# Model selection
+best_model_criterion:
+-   - valid
+    - acc
+    - max
+keep_nbest_models: 10
+
+# Batch settings - matching LibriMix
+batch_type: numel
+batch_bins: 15000000
+accum_grad: 6
+patience: none
+init: xavier_uniform
+
+# Data augmentation - matching LibriMix
+specaug: specaug
+specaug_conf:
+    apply_time_warp: false
+    apply_freq_mask: true
+    freq_mask_width_range:
+    - 0
+    - 30
+    num_freq_mask: 2
+    apply_time_mask: true
+    time_mask_width_range:
+    - 0
+    - 40
+    num_time_mask: 2

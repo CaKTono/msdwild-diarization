@@ -1,0 +1,5 @@
+# EEND-EDA Inference Configuration for DiariST
+# 4 speakers, 60-second segments
+fs: 16000
+segment_size: 60
+num_spk: 4

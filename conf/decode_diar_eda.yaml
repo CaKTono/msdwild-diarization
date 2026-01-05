@@ -1,0 +1,7 @@
+# EEND-EDA Inference Configuration for MSDWILD
+# Sample rate matches training (16kHz)
+# num_spk is NOT specified to enable automatic speaker count estimation
+
+fs: 16000
+# num_spk: Uncomment and set a value to force fixed speaker count
+# num_spk: 2

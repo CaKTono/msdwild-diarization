@@ -1,0 +1,5 @@
+# EEND-EDA Inference Configuration with Segmentation
+# For long audio files (>60 seconds)
+fs: 16000
+segment_size: 60
+# num_spk: not specified to enable automatic speaker count estimation

@@ -1,0 +1,20 @@
+# Data (large)
+dump/
+data/
+downloads/
+exp/
+*.pth
+*.log
+logs/
+att_ws/
+images/
+plots/
+tensorboard/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+._*

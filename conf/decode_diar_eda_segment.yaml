@@ -1,0 +1,4 @@
+# EDA inference with 60s segmentation (matches training)
+fs: 16000
+segment_size: 60
+# num_spk NOT specified - let EDA estimate per segment

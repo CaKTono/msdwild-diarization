@@ -1,0 +1,101 @@
+# =============================================================================
+# Fair Comparison - Adaptation Configuration
+# =============================================================================
+# Purpose: Adapt fair comparison model to variable speaker counts
+# Initialize from: exp/diar_fair_msdwild/valid.acc.best.pth
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Model Architecture (SAME as pretrain for compatibility)
+# -----------------------------------------------------------------------------
+encoder: transformer
+encoder_conf:
+    input_layer: "linear"
+    num_blocks: 4
+    linear_units: 512
+    dropout_rate: 0.1
+    output_size: 256
+    attention_heads: 4
+    attention_dropout_rate: 0.1
+    positional_dropout_rate: 0.1
+
+attractor: rnn
+attractor_conf:
+    unit: 256
+    layer: 1
+    dropout: 0.1
+    attractor_grad: True
+
+decoder: linear
+decoder_conf: {}
+
+# -----------------------------------------------------------------------------
+# Frontend (MUST match pretrain)
+# -----------------------------------------------------------------------------
+frontend: default
+frontend_conf:
+    n_fft: 512
+    hop_length: 256
+    fs: 16000
+
+label_aggregator: label_aggregator
+label_aggregator_conf:
+    win_length: 512
+    hop_length: 256
+    center: true
+
+# -----------------------------------------------------------------------------
+# Adaptation-specific: batch_size=1 for variable speakers
+# -----------------------------------------------------------------------------
+batch_type: folded
+batch_size: 1
+
+# -----------------------------------------------------------------------------
+# Optimization (lower LR for fine-tuning)
+# -----------------------------------------------------------------------------
+optim: adam
+optim_conf:
+    lr: 0.0001
+
+accum_grad: 10
+grad_clip: 5
+max_epoch: 50
+
+# No scheduler for stable fine-tuning
+scheduler: null
+
+# -----------------------------------------------------------------------------
+# Data Augmentation (SAME as pretrain)
+# -----------------------------------------------------------------------------
+specaug: specaug
+specaug_conf:
+    apply_time_warp: false
+    apply_freq_mask: true
+    freq_mask_width_range:
+        - 0
+        - 30
+    num_freq_mask: 2
+    apply_time_mask: true
+    time_mask_width_range:
+        - 0
+        - 40
+    num_time_mask: 2
+
+# -----------------------------------------------------------------------------
+# Model Selection
+# -----------------------------------------------------------------------------
+best_model_criterion:
+    - - valid
+      - acc
+      - max
+    - - valid
+      - loss
+      - min
+
+keep_nbest_models: 10
+
+# -----------------------------------------------------------------------------
+# Reproducibility
+# -----------------------------------------------------------------------------
+seed: 42
+cudnn_deterministic: true

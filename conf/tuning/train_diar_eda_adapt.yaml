@@ -1,0 +1,75 @@
+# EEND-EDA Adaptation Configuration for MSDWILD
+# Use with full dataset (variable speaker counts)
+# Requires batch_size=1 due to variable speaker dimensions
+#
+# Papers:
+# - EEND-EDA: https://arxiv.org/pdf/2005.09921.pdf
+# - EEND-EDA improvements: https://arxiv.org/pdf/2106.10654.pdf
+
+# Encoder (Transformer) - same as pre-training
+encoder: transformer
+encoder_conf:
+    input_layer: "linear"
+    num_blocks: 4
+    linear_units: 512
+    dropout_rate: 0.1
+    output_size: 256
+    attention_heads: 4
+    attention_dropout_rate: 0.1
+    positional_dropout_rate: 0.1
+
+# Attractor (RNN-based for EEND-EDA)
+attractor: rnn
+attractor_conf:
+    unit: 256
+    layer: 1
+    dropout: 0.1
+    attractor_grad: True
+
+# Frontend for 16kHz audio
+frontend: default
+frontend_conf:
+    n_fft: 512
+    hop_length: 256
+    fs: 16000
+
+# Label aggregation - must match frontend
+label_aggregator: label_aggregator
+label_aggregator_conf:
+    win_length: 512
+    hop_length: 256
+    center: true
+
+# Critical: batch_size=1 for variable speaker counts
+batch_type: folded
+batch_size: 1
+
+# Optimization - lower LR for fine-tuning
+optim: adam
+accum_grad: 10
+grad_clip: 5
+max_epoch: 50
+optim_conf:
+    lr: 0.0001
+
+# Data augmentation
+specaug: specaug
+specaug_conf:
+    apply_time_warp: false
+    apply_freq_mask: true
+    freq_mask_width_range:
+    - 0
+    - 30
+    num_freq_mask: 2
+    apply_time_mask: true
+    time_mask_width_range:
+    - 0
+    - 40
+    num_time_mask: 2
+
+# Model selection criterion
+best_model_criterion:
+-   - valid
+    - acc
+    - max
+keep_nbest_models: 10

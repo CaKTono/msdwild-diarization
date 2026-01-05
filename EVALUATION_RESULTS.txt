@@ -1,0 +1,30 @@
+========================================
+DIARIZATION EVALUATION RESULTS
+Scoring: pyannote.metrics, Collar=0.25s
+Date: 2026-01-05
+========================================
+
+--- In-Domain ---
+MSDWild → MSDWild (fair_eda):   10.89%
+MSDWild → MSDWild (full_eda):   10.41%  ← Best MSDWild
+LibriMix → LibriMix (adapt_eda): 7.51%  ← Best overall
+
+--- Cross-Domain ---
+MSDWild → LibriMix (fair_eda):  56.96%
+LibriMix → MSDWild (adapt_eda): 117.88%
+
+--- DiariST (Out-of-Domain) ---
+MSDWild → DiariST-dev (fair_eda):      73.75%
+MSDWild → DiariST-dev (full_eda):      71.71%
+MSDWild → DiariST-dev (librimix_eda):  71.80%
+MSDWild → DiariST-test (fair_eda):     71.46%
+MSDWild → DiariST-test (full_eda):     69.30%  ← Best on DiariST
+MSDWild → DiariST-test (librimix_eda): 69.70%
+LibriMix → DiariST-dev (adapt_eda):    145.92%
+
+========================================
+SUMMARY
+========================================
+- Best in-domain: LibriMix adapt_eda (7.51%)
+- Best on DiariST: MSDWild full_eda (69.30%)
+- Cross-domain generalization: POOR (57-146% DER)

@@ -1,0 +1,119 @@
+# =============================================================================
+# Fair Comparison Configuration for Dataset Ablation Study
+# =============================================================================
+# Purpose: Compare LibriMix vs MSDWILD with IDENTICAL training settings
+# 
+# Usage:
+#   - Train Model A: LibriMix data + this config
+#   - Train Model B: MSDWILD data + this config
+#   - Compare on: Both test sets + external test sets
+#
+# Key principle: ONLY the dataset should differ between experiments
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Model Architecture (FIXED - do not modify for comparison)
+# -----------------------------------------------------------------------------
+encoder: transformer
+encoder_conf:
+    input_layer: "linear"
+    num_blocks: 4
+    linear_units: 512
+    dropout_rate: 0.1
+    output_size: 256
+    attention_heads: 4
+    attention_dropout_rate: 0.1
+    positional_dropout_rate: 0.1
+
+attractor: rnn
+attractor_conf:
+    unit: 256
+    layer: 1
+    dropout: 0.1
+    attractor_grad: True
+
+decoder: linear
+decoder_conf: {}
+
+# -----------------------------------------------------------------------------
+# Frontend (FIXED - must be identical for fair acoustic comparison)
+# -----------------------------------------------------------------------------
+frontend: default
+frontend_conf:
+    n_fft: 512
+    hop_length: 256
+    fs: 16000
+
+label_aggregator: label_aggregator
+label_aggregator_conf:
+    win_length: 512
+    hop_length: 256
+    center: true
+
+# -----------------------------------------------------------------------------
+# Optimization (FIXED - critical for fair comparison)
+# -----------------------------------------------------------------------------
+optim: adam
+optim_conf:
+    lr: 0.002
+
+# IMPORTANT: Using noamlr for proper LR decay (missing in original configs!)
+scheduler: noamlr
+scheduler_conf:
+    warmup_steps: 30000
+    model_size: 256
+
+grad_clip: 5
+max_epoch: 250
+
+# Early stopping for convergence-based comparison
+patience: 20
+val_scheduler_criterion:
+    - valid
+    - loss
+
+# -----------------------------------------------------------------------------
+# Batching Strategy (FIXED - use numel for consistency)
+# -----------------------------------------------------------------------------
+# numel batching ensures similar gradient statistics across datasets
+batch_type: numel
+batch_bins: 15000000
+accum_grad: 6
+
+# -----------------------------------------------------------------------------
+# Data Augmentation (FIXED - identical augmentation)
+# -----------------------------------------------------------------------------
+specaug: specaug
+specaug_conf:
+    apply_time_warp: false
+    apply_freq_mask: true
+    freq_mask_width_range:
+        - 0
+        - 30
+    num_freq_mask: 2
+    apply_time_mask: true
+    time_mask_width_range:
+        - 0
+        - 40
+    num_time_mask: 2
+
+# -----------------------------------------------------------------------------
+# Initialization & Model Selection (FIXED)
+# -----------------------------------------------------------------------------
+init: xavier_uniform
+
+best_model_criterion:
+    - - valid
+      - loss
+      - min
+    - - valid
+      - acc
+      - max
+
+keep_nbest_models: 5
+
+# -----------------------------------------------------------------------------
+# Reproducibility
+# -----------------------------------------------------------------------------
+seed: 42
+cudnn_deterministic: true

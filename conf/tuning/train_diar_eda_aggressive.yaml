@@ -1,0 +1,81 @@
+# Aggressive training config with LR decay and larger model
+# Based on train_diar_eda_pretrain.yaml
+
+# Encoder (Larger Transformer)
+encoder: transformer
+encoder_conf:
+    input_layer: "linear"
+    num_blocks: 6
+    linear_units: 1024
+    dropout_rate: 0.1
+    output_size: 256
+    attention_heads: 4
+    attention_dropout_rate: 0.0
+    positional_dropout_rate: 0.1
+
+# Attractor (RNN-based for EEND-EDA)
+attractor: rnn
+attractor_conf:
+    unit: 256
+    layer: 1
+    dropout: 0.1
+    attractor_grad: True
+
+# Frontend for 16kHz audio
+frontend: default
+frontend_conf:
+    n_fft: 512
+    hop_length: 256
+    fs: 16000
+
+# Label aggregation
+label_aggregator: label_aggregator
+label_aggregator_conf:
+    win_length: 512
+    hop_length: 256
+    center: true
+
+# Optimization with lower starting LR for fine-tuning
+optim: adam
+grad_clip: 5
+max_epoch: 300
+optim_conf:
+    lr: 0.0005
+
+# Shorter warmup for fine-tuning
+scheduler: warmuplr
+scheduler_conf:
+    warmup_steps: 3000
+
+# Batch settings
+batch_type: folded
+batch_size: 4
+accum_grad: 16
+patience: 50
+init: xavier_uniform
+
+# Chunking
+chunk_length: 500
+chunk_shift_ratio: 0.5
+
+# Stronger data augmentation
+specaug: specaug
+specaug_conf:
+    apply_time_warp: false
+    apply_freq_mask: true
+    freq_mask_width_range:
+    - 0
+    - 40
+    num_freq_mask: 3
+    apply_time_mask: true
+    time_mask_width_range:
+    - 0
+    - 50
+    num_time_mask: 3
+
+# Model selection
+best_model_criterion:
+-   - valid
+    - acc
+    - max
+keep_nbest_models: 10
